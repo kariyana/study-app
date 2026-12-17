@@ -1,11 +1,31 @@
 package main
 
 import (
-	"study-app/internal/router"
+    "log"
+    "net/http"
+
+    "github.com/gin-gonic/gin"
+
+    todohttp "study-app/internal/todo/presentation/http"
 )
 
 func main() {
-	r := router.NewRouter()
+    r := gin.Default()
 
-	r.Run(":8080")
+    if err := r.SetTrustedProxies(nil); err != nil {
+        log.Fatal(err)
+    }
+
+    r.GET("/health", func(c *gin.Context) {
+        c.JSON(http.StatusOK, gin.H{"status": "ok"})
+    })
+
+    api := r.Group("/api/v1")
+
+    todoHandler := todohttp.NewHandler()
+    todohttp.RegisterRoutes(api, todoHandler)
+
+    if err := r.Run(":8080"); err != nil {
+        log.Fatal(err)
+    }
 }
