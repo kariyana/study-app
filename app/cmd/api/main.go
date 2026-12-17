@@ -1,19 +1,11 @@
 package main
 
 import (
-	"net/http"
-
-	"github.com/gin-gonic/gin"
+	"study-app/internal/router"
 )
 
 func main() {
-	r := gin.Default()
-
-	r.GET("/health", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{
-			"status": "oddddk",
-		})
-	})
+	r := router.NewRouter()
 
 	r.Run(":8080")
 }
