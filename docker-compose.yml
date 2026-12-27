@@ -1,56 +1,103 @@
 services:
+  # ==========================================
+  # Frontend: Next.js + React + TypeScript
+  # ==========================================
   frontend:
     build:
       context: ./frontend
+      dockerfile: Dockerfile
+
     working_dir: /workspace
+
     volumes:
       - ./frontend:/workspace
       - frontend_node_modules:/workspace/node_modules
+      - frontend_next:/workspace/.next
+
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
+
     environment:
       NODE_ENV: development
-    command: npm run dev
+      WATCHPACK_POLLING: "true"
+      API_INTERNAL_URL: http://app:8080
+
+    command:
+      - npm
+      - run
+      - dev
+      - --
+      - --hostname
+      - 0.0.0.0
+
     depends_on:
       - app
 
+    restart: unless-stopped
+
+  # ==========================================
+  # Backend: Go + Gin
+  # ==========================================
   app:
     build:
       context: ./app
-    container_name: gin-app
+      dockerfile: Dockerfile
+
     working_dir: /workspace
+
     volumes:
       - ./app:/workspace
+
     ports:
-      - "8080:8080"
-    command: air
+      - "127.0.0.1:8080:8080"
+
     environment:
+      GIN_MODE: debug
       DB_HOST: mysql
       DB_PORT: "3306"
       DB_USER: appuser
       DB_PASSWORD: password
       DB_NAME: appdb
+
+    command: air
+
     depends_on:
       mysql:
         condition: service_healthy
 
+    restart: unless-stopped
+
+  # ==========================================
+  # Database: MySQL 8.4 LTS
+  # ==========================================
   mysql:
     image: mysql:8.4
+
     restart: unless-stopped
+
     environment:
       MYSQL_ROOT_PASSWORD: root
       MYSQL_DATABASE: appdb
       MYSQL_USER: appuser
       MYSQL_PASSWORD: password
+
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD"]
+      test:
+        - CMD-SHELL
+        - mysqladmin ping -h localhost -uroot -p"$$MYSQL_ROOT_PASSWORD"
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 30s
+
     volumes:
       - mysql_data:/var/lib/mysql
       - ./mysql/init:/docker-entrypoint-initdb.d
 
+# ==========================================
+# Docker Volumes
+# ==========================================
 volumes:
   mysql_data:
   frontend_node_modules:
+  frontend_next:
