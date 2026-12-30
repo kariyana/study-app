@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 
 import { getTodos } from "../api/todoApi";
 import type { Todo } from "../types/todo";
+
+import TodoForm from "./TodoForm";
 import TodoItem from "./TodoItem";
 
 export default function TodoList() {
@@ -43,23 +45,36 @@ export default function TodoList() {
     };
   }, []);
 
-  if (loading) {
-    return <p>TODOを読み込み中...</p>;
-  }
-
-  if (error) {
-    return <p role="alert">{error}</p>;
-  }
-
-  if (todos.length === 0) {
-    return <p>TODOはまだ登録されていません。</p>;
+  function handleCreated(todo: Todo) {
+    setTodos((currentTodos) => [
+      ...currentTodos,
+      todo,
+    ]);
   }
 
   return (
-    <ul className="todo-list">
-      {todos.map((todo) => (
-        <TodoItem key={todo.id} todo={todo} />
-      ))}
-    </ul>
+    <section>
+      <TodoForm onCreated={handleCreated} />
+
+      <h2>TODO一覧</h2>
+
+      {loading && <p>TODOを読み込み中...</p>}
+
+      {error && (
+        <p role="alert">{error}</p>
+      )}
+
+      {!loading && !error && todos.length === 0 && (
+        <p>TODOはまだ登録されていません。</p>
+      )}
+
+      {!loading && !error && todos.length > 0 && (
+        <ul className="todo-list">
+          {todos.map((todo) => (
+            <TodoItem key={todo.id} todo={todo} />
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

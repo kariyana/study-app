@@ -115,3 +115,68 @@ h1 {
     padding: 20px;
   }
 }
+
+.todo-form {
+  margin: 32px 0;
+}
+
+.todo-form label {
+  display: block;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.todo-form-row {
+  display: flex;
+  gap: 12px;
+}
+
+.todo-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.todo-form input:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.todo-form button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.todo-form button:hover {
+  background: #1d4ed8;
+}
+
+.todo-form button:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.form-error {
+  margin-top: 12px;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .todo-form-row {
+    flex-direction: column;
+  }
+
+  .todo-form button {
+    width: 100%;
+  }
+}
