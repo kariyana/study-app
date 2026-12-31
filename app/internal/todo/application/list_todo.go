@@ -1,35 +1,35 @@
 package application
 
 import (
-    "context"
+	"context"
 
-    "github.com/kariyana/study-app/app/internal/todo/domain"
+	"github.com/kariyana/study-app/app/internal/todo/domain"
 )
 
 type ListTodosUseCase struct {
-    todoRepository domain.TodoRepository
+	todoRepository domain.TodoRepository
 }
 
 func NewListTodosUseCase(
-    todoRepository domain.TodoRepository,
+	todoRepository domain.TodoRepository,
 ) *ListTodosUseCase {
-    return &ListTodosUseCase{
-        todoRepository: todoRepository,
-    }
+	return &ListTodosUseCase{
+		todoRepository: todoRepository,
+	}
 }
 
 func (uc *ListTodosUseCase) Execute(
-    ctx context.Context,
+	ctx context.Context,
 ) ([]*domain.Todo, error) {
 
-    todos, err := uc.todoRepository.FindAll(ctx)
-    if err != nil {
-        return nil, err
-    }
+	todos, err := uc.todoRepository.FindAll(ctx)
+	if err != nil {
+		return nil, err
+	}
 
-    if todos == nil {
-        return []*domain.Todo{}, nil
-    }
+	if todos == nil {
+		return []*domain.Todo{}, nil
+	}
 
-    return todos, nil
+	return todos, nil
 }

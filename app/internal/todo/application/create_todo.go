@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/kariyana/study-app/app/internal/todo/domain"
-
 )
 
 // TODO作成ユースケース
@@ -19,8 +18,8 @@ func NewCreateTodoUseCase(todoRepository domain.TodoRepository) *CreateTodoUseCa
 	}
 }
 
-func (uc *CreateTodoUseCase) Execute(ctx context.Context, title string, description string) (*domain.Todo, error) {
-	todo, err := domain.NewTodo(title, description)
+func (uc *CreateTodoUseCase) Execute(ctx context.Context, title string) (*domain.Todo, error) {
+	todo, err := domain.NewTodo(title)
 	if err != nil {
 		return nil, err
 	}

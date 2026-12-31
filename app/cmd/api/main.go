@@ -1,31 +1,56 @@
 package main
 
 import (
-    "log"
-    "net/http"
+	"context"
+	"log"
+	"net/http"
 
-    "github.com/gin-gonic/gin"
+	"github.com/gin-gonic/gin"
 
-    todohttp "study-app/internal/todo/presentation/http"
+	"github.com/kariyana/study-app/app/internal/platform/database"
+	"github.com/kariyana/study-app/app/internal/todo/application"
+	todoMysql "github.com/kariyana/study-app/app/internal/todo/infrastructure/mysql"
+	todoHttp "github.com/kariyana/study-app/app/internal/todo/presentation/http"
 )
 
 func main() {
-    r := gin.Default()
+	ctx := context.Background()
 
-    if err := r.SetTrustedProxies(nil); err != nil {
-        log.Fatal(err)
-    }
+	db, err := database.NewMySQL(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer db.Close()
 
-    r.GET("/health", func(c *gin.Context) {
-        c.JSON(http.StatusOK, gin.H{"status": "ok"})
-    })
+	todoRepository := todoMysql.NewTodoRepository(db)
 
-    api := r.Group("/api/v1")
+	createTodoUseCase := application.NewCreateTodoUseCase(todoRepository)
+	getTodoUseCase := application.NewGetTodoUseCase(todoRepository)
+	listTodosUseCase := application.NewListTodosUseCase(todoRepository)
 
-    todoHandler := todohttp.NewHandler()
-    todohttp.RegisterRoutes(api, todoHandler)
+	todoHandler := todoHttp.NewHandler(
+		createTodoUseCase,
+		getTodoUseCase,
+		listTodosUseCase,
+	)
 
-    if err := r.Run(":8080"); err != nil {
-        log.Fatal(err)
-    }
+	r := gin.Default()
+
+	if err := r.SetTrustedProxies(nil); err != nil {
+		log.Fatal(err)
+	}
+
+	r.GET("/health", func(c *gin.Context) {
+		c.JSON(http.StatusOK, gin.H{
+			"status": "ok",
+		})
+	})
+
+	api := r.Group("/api/v1")
+
+	todoHttp.RegisterRoutes(api, todoHandler)
+
+	if err := r.Run(":8080"); err != nil {
+		log.Fatal(err)
+	}
 }
