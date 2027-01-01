@@ -12,12 +12,13 @@ type TodoHandler interface {
 }
 
 // TODOのルーティングを登録
-func RegisterRoutes(api *gin.RouterGroup, handler TodoHandler) {
+func RegisterRoutes(api *gin.RouterGroup, handler *Handler) {
 	todos := api.Group("/todos")
 
 	todos.GET("", handler.List)
 	todos.GET("/:id", handler.Get)
 	todos.POST("", handler.Create)
 	todos.PUT("/:id", handler.Update)
+	todos.PATCH("/:id/complete", handler.Complete)
 	todos.DELETE("/:id", handler.Delete)
 }

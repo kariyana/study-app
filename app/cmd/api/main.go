@@ -24,14 +24,20 @@ func main() {
 
 	todoRepository := todoMysql.NewTodoRepository(db)
 
-	createTodoUseCase := application.NewCreateTodoUseCase(todoRepository)
 	getTodoUseCase := application.NewGetTodoUseCase(todoRepository)
 	listTodosUseCase := application.NewListTodosUseCase(todoRepository)
+	createTodoUseCase := application.NewCreateTodoUseCase(todoRepository)
+	updateTodoUseCase := application.NewUpdateTodoUseCase(todoRepository)
+	completeTodoUseCase := application.NewCompleteTodoUseCase(todoRepository)
+	deleteTodoUseCase := application.NewDeleteTodoUseCase(todoRepository)
 
 	todoHandler := todoHttp.NewHandler(
-		createTodoUseCase,
 		getTodoUseCase,
 		listTodosUseCase,
+		createTodoUseCase,
+		updateTodoUseCase,
+		completeTodoUseCase,
+		deleteTodoUseCase,
 	)
 
 	r := gin.Default()
