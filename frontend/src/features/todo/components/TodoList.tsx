@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from "react";
 
-import { getTodos } from "../api/todoApi";
+import {
+  getTodos,
+  updateTodo,
+  completeTodo,
+  deleteTodo,
+} from "../api/todoApi";
+
 import type { Todo } from "../types/todo";
 
 import TodoForm from "./TodoForm";
@@ -28,7 +34,7 @@ export default function TodoList() {
           setError(
             err instanceof Error
               ? err.message
-              : "TODOの取得に失敗しました。"
+              : "TODO一覧取得に失敗しました"
           );
         }
       } finally {
@@ -46,10 +52,35 @@ export default function TodoList() {
   }, []);
 
   function handleCreated(todo: Todo) {
-    setTodos((currentTodos) => [
-      ...currentTodos,
-      todo,
-    ]);
+    setTodos((current) => [...current, todo]);
+  }
+
+  async function handleUpdated(todo: Todo): Promise<void> {
+    const updated = await updateTodo(todo.id, todo.title);
+
+    setTodos((current) =>
+      current.map((item) =>
+        item.id === updated.id ? updated : item
+      )
+    );
+  }
+
+  async function handleCompleted(todo: Todo): Promise<void> {
+    const completed = await completeTodo(todo.id);
+
+    setTodos((current) =>
+      current.map((item) =>
+        item.id === completed.id ? completed : item
+      )
+    );
+  }
+
+  async function handleDeleted(id: number): Promise<void> {
+    await deleteTodo(id);
+
+    setTodos((current) =>
+      current.filter((item) => item.id !== id)
+    );
   }
 
   return (
@@ -60,9 +91,7 @@ export default function TodoList() {
 
       {loading && <p>TODOを読み込み中...</p>}
 
-      {error && (
-        <p role="alert">{error}</p>
-      )}
+      {error && <p role="alert">{error}</p>}
 
       {!loading && !error && todos.length === 0 && (
         <p>TODOはまだ登録されていません。</p>
@@ -71,7 +100,13 @@ export default function TodoList() {
       {!loading && !error && todos.length > 0 && (
         <ul className="todo-list">
           {todos.map((todo) => (
-            <TodoItem key={todo.id} todo={todo} />
+            <TodoItem
+              key={todo.id}
+              todo={todo}
+              onUpdated={handleUpdated}
+              onCompleted={handleCompleted}
+              onDeleted={handleDeleted}
+            />
           ))}
         </ul>
       )}

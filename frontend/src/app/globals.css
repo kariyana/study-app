@@ -180,3 +180,65 @@ h1 {
     width: 100%;
   }
 }
+
+.todo-content {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.todo-title {
+  flex: 1;
+}
+
+.todo-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.todo-actions button,
+.todo-edit button {
+  padding: 8px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #ffffff;
+  cursor: pointer;
+}
+
+.todo-actions button:hover,
+.todo-edit button:hover {
+  background: #f3f4f6;
+}
+
+.todo-actions button:disabled,
+.todo-edit button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.todo-edit {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.todo-edit input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+@media (max-width: 600px) {
+  .todo-content,
+  .todo-edit {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .todo-actions {
+    flex-wrap: wrap;
+  }
+}
